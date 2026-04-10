@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>轻量小外卖 · Culinary Concierge</title>
+<style>
+/* ===== 设计令牌 ===== */
+:root {
+  --primary: #FD9E00;
+  --primary-dark: #E08A00;
+  --primary-light: #FFE4BF;
+  --primary-pale: #FFF4EB;
+  --primary-ultra: #FFFBFF;
+  --success: #21C45D;
+  --danger: #A84433;
+  --danger-light: rgba(168,68,51,0.10);
+
+  --bg: #FFFBFF;
+  --surface: #FFF4EB;
+  --card: #FDF9F0;
+  --card-alt: #F6F2E9;
+  --border: rgba(188,184,172,0.20);
+  --border-md: rgba(188,184,172,0.30);
+
+  --text-1: #412A00;
+  --text-2: #604100;
+  --text-3: #77706B;
+  --text-4: #828075;
+  --text-hint: rgba(116,86,35,0.60);
+
+  --white: #FFFFFF;
+  --white-80: rgba(255,255,255,0.80);
+  --white-50: rgba(255,255,255,0.50);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 100px;
+
+  --shadow-sm: 0 2px 8px rgba(65,42,0,0.08);
+  --shadow-md: 0 4px 16px rgba(65,42,0,0.12);
+  --shadow-lg: 0 8px 32px rgba(65,42,0,0.16);
+
+  --nav-h: 72px;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+/* ===== 全局重置 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #EBE8DB;
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* ===== 手机外壳容器 ===== */
+#app-shell {
+  width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  overflow-x: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,0.3);
+}
+
+/* ===== 页面容器 ===== */
+.screen {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+  background: var(--bg);
+  overflow-y: auto;
+}
+.screen.active { display: block; }
+
+/* ===== 状态栏 ===== */
+.status-bar {
+  height: 44px;
+  padding: 14px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: inherit;
+}
+.status-bar .time { font-size: 15px; font-weight: 600; color: var(--text-1); }
+.status-bar .icons { display: flex; gap: 6px; align-items: center; }
+.status-bar .icons span { font-size: 12px; color: var(--text-1); }
+
+/* ===== 底部导航 ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 390px;
+  height: var(--nav-h);
+  background: var(--white-80);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 10px;
+  z-index: 200;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 2px 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item .nav-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.nav-item .nav-icon svg { width: 24px; height: 24px; }
+.nav-item .nav-label {
+  font-size: 11px;
+  color: var(--text-4);
+  transition: color 0.2s;
+  font-weight: 400;
+}
+.nav-item.active .nav-label { color: var(--primary); font-weight: 600; }
+.nav-item.active .nav-icon svg path,
+.nav-item.active .nav-icon svg circle { fill: var(--primary); }
+.nav-badge {
+  position: absolute;
+  top: -4px; right: -6px;
+  background: var(--danger);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== 通用组件 ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  margin-bottom: 16px;
+}
+.section-title { font-size: 20px; font-weight: 700; color: var(--text-1); }
+.view-all { font-size: 14px; color: var(--primary); font-weight: 500; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+.tag-orange { background: var(--primary-light); color: var(--primary-dark); }
+.tag-green { background: rgba(33,196,93,0.12); color: #0A8A3A; }
+.tag-red { background: var(--danger-light); color: var(--danger); }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 16px 24px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary:active { background: var(--primary-dark); }
+
+.img-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== 分割线 ===== */
+.divider { height: 8px; background: var(--card-alt); }
+.divider-thin { height: 1px; background: var(--border); margin: 0 24px; }
+
+/* ===== 评分星 ===== */
+.rating { display: flex; align-items: center; gap: 4px; }
+.rating-score { font-size: 12px; font-weight: 600; color: var(--text-1); }
+.rating-star { color: var(--primary); font-size: 12px; }
+
+/* ===== 卡片阴影 ===== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================================
+   首页 (Home)
+============================================================ */
+#screen-home { background: var(--bg); }
+
+.home-header {
+  padding: 8px 24px 16px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.home-greeting h2 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-1);
+  letter-spacing: -0.5px;
+}
+.home-greeting p {
+  font-size: 14px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.home-greeting p span { color: var(--primary); font-weight: 600; }
+.avatar-sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--primary-light);
+}
+
+.search-wrap {
+  padding: 0 24px 20px;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border-radius: var(--radius-full);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+}
+.search-box svg { flex-shrink: 0; }
+.search-box span {
+  font-size: 16px;
+  color: var(--text-4);
+}
+
+/* 分类滚动 */
+.categories-scroll {
+  padding: 0 24px 24px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.categories-scroll::-webkit-scrollbar { display: none; }
+.category-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.category-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--card);
+  transition: border-color 0.2s;
+}
+.category-chip.active .category-icon { border-color: var(--primary); }
+.category-icon img { width: 100%; height: 100%; object-fit: cover; }
+.category-name { font-size: 12px; color: var(--text-2); font-weight: 500; }
+
+/* 推荐卡片 */
+.recommend-scroll {
+  padding: 0 24px 24px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.recommend-scroll::-webkit-scrollbar { display: none; }
+.recommend-card {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.recommend-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+.recommend-info { padding: 14px 16px; }
+.recommend-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 6px;
+}
+.recommend-desc {
+  font-size: 14px;
+  color: var(--text-3);
+  line-height: 1.4;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.recommend-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recommend-meta .score { font-size: 16px; font-weight: 700; color: var(--text-1); }
+.recommend-meta .dot { color: var(--text-4); font-size: 14px; }
+.recommend-meta .time { font-size: 14px; color: var(--text-3); }
+
+/* 附近餐厅 */
+.restaurant-list { padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+.restaurant-card {
+  display: flex;
+  gap: 14px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.restaurant-img {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.restaurant-info { flex: 1; min-width: 0; }
+.restaurant-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+.restaurant-cuisine {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.restaurant-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.restaurant-tag-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* 筛选按钮 */
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-full);
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+/* ============================================================
+   餐厅详情 (Details)
+============================================================ */
+#screen-details { background: var(--bg); }
+
+.detail-hero {
+  width: 100%;
+  height: 280px;
+  position: relative;
+  overflow: hidden;
+}
+.detail-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detail-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, rgba(65,42,0,0.6) 100%);
+}
+.detail-hero-back {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 40px;
+  height: 40px;
+  background: var(--white-80);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+.detail-hero-fav {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  background: var(--white-80);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+.detail-hero-title {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+  z-index: 10;
+}
+.detail-hero-title h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: white;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.detail-meta-bar {
+  display: flex;
+  padding: 16px 24px;
+  gap: 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.detail-meta-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-right: 1px solid var(--border);
+}
+.detail-meta-item:last-child { border-right: none; }
+.detail-meta-label { font-size: 12px; color: var(--text-3); }
+.detail-meta-value { font-size: 16px; font-weight: 700; color: var(--text-1); }
+
+/* 招牌菜横向滚动 */
+.signature-scroll {
+  padding: 0 24px 24px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.signature-scroll::-webkit-scrollbar { display: none; }
+.signature-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.signature-chip.active .sig-img-wrap { border-color: var(--primary); }
+.sig-img-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+.sig-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.sig-name { font-size: 12px; font-weight: 500; color: var(--text-2); text-align: center; max-width: 72px; }
+
+/* 菜品网格 */
+.dish-list { padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+.dish-card {
+  display: flex;
+  gap: 14px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  align-items: center;
+}
+.dish-img {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.dish-info { flex: 1; }
+.dish-name { font-size: 17px; font-weight: 700; color: var(--text-1); margin-bottom: 6px; }
+.dish-desc {
+  font-size: 13px;
+  color: var(--text-3);
+  line-height: 1.4;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dish-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dish-price { font-size: 18px; font-weight: 800; color: var(--text-1); }
+.add-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.detail-cta {
+  padding: 20px 24px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+/* ============================================================
+   购物车 (Cart)
+============================================================ */
+#screen-cart { background: var(--bg); }
+
+.cart-header {
+  padding: 8px 24px 16px;
+}
+.cart-title { font-size: 28px; font-weight: 800; color: var(--text-1); }
+.cart-subtitle { font-size: 14px; color: var(--text-3); margin-top: 4px; }
+
+.cart-list { padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+.cart-item {
+  display: flex;
+  gap: 14px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  align-items: center;
+}
+.cart-item-img {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-name { font-size: 17px; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+.cart-item-extra { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
+.cart-item-price { font-size: 16px; font-weight: 700; color: var(--text-1); }
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.qty-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: none;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+.qty-btn.minus { background: var(--card-alt); color: var(--text-2); }
+.qty-btn.plus { background: var(--primary); color: white; }
+.qty-num { font-size: 16px; font-weight: 700; color: var(--text-1); min-width: 20px; text-align: center; }
+
+/* 配送详情 */
+.delivery-section {
+  margin: 20px 24px 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.section-label { font-size: 20px; font-weight: 700; color: var(--text-1); margin-bottom: 14px; }
+.delivery-address-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.delivery-icon {
+  width: 40px; height: 40px;
+  background: var(--primary-pale);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.address-info { flex: 1; }
+.address-main { font-size: 16px; font-weight: 600; color: var(--text-1); line-height: 1.3; }
+.address-sub { font-size: 14px; color: var(--text-3); margin-top: 4px; line-height: 1.4; }
+.change-link { font-size: 14px; color: var(--primary); font-weight: 500; flex-shrink: 0; }
+
+/* 支付方式 */
+.payment-section {
+  margin: 16px 24px 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.payment-label { font-size: 16px; color: var(--text-3); }
+.payment-value { font-size: 16px; font-weight: 600; color: var(--text-1); }
+.payment-divider { height: 1px; background: var(--border); margin: 10px 0; }
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.total-label { font-size: 20px; font-weight: 700; color: var(--text-1); }
+.total-value { font-size: 24px; font-weight: 800; color: var(--text-1); }
+
+.cart-cta { padding: 20px 24px; }
+.cart-terms {
+  font-size: 11px;
+  color: var(--text-4);
+  text-align: center;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+
+/* ============================================================
+   订单追踪 (Tracking)
+============================================================ */
+#screen-tracking { background: var(--bg); }
+
+.tracking-map {
+  width: 100%;
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+}
+.tracking-map img { width: 100%; height: 100%; object-fit: cover; }
+.tracking-map-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(65,42,0,0.06);
+}
+.tracking-map-pin {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px; height: 48px;
+  background: var(--primary);
+  border-radius: 50% 50% 50% 0;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+}
+.tracking-map-pin::after {
+  content: '🚗';
+  transform: rotate(45deg);
+  font-size: 20px;
+}
+
+.tracking-eta-bar {
+  background: var(--primary);
+  padding: 16px 24px;
+  color: white;
+}
+.eta-label { font-size: 12px; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.eta-time { font-size: 42px; font-weight: 900; letter-spacing: -1px; }
+.eta-location { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+.courier-card {
+  margin: 16px 24px 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.courier-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 3px solid var(--primary-light);
+}
+.courier-info { flex: 1; }
+.courier-section-label { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+.courier-name { font-size: 18px; font-weight: 700; color: var(--text-1); }
+.courier-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.courier-rating-score { font-size: 14px; font-weight: 600; color: var(--text-1); }
+.courier-rating-count { font-size: 14px; color: var(--text-3); }
+.call-btn {
+  width: 44px; height: 44px;
+  background: var(--primary-pale);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 时间线 */
+.timeline-section { margin: 20px 24px 0; }
+.timeline-title { font-size: 18px; font-weight: 700; color: var(--text-1); margin-bottom: 16px; }
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+.timeline-item:not(:last-child) { padding-bottom: 20px; }
+.timeline-indicator { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.timeline-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--card-alt);
+  border: 2px solid var(--border-md);
+  flex-shrink: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.timeline-dot.active { background: var(--primary); border-color: var(--primary); }
+.timeline-dot.active::after { content: ''; width: 8px; height: 8px; background: white; border-radius: 50%; }
+.timeline-dot.done { background: var(--success); border-color: var(--success); }
+.timeline-dot.done::after { content: '✓'; color: white; font-size: 10px; font-weight: 700; }
+.timeline-line {
+  width: 2px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 2px;
+}
+.timeline-line.active { background: var(--primary); }
+.timeline-content { flex: 1; padding-top: 0; }
+.timeline-step { font-size: 16px; font-weight: 600; color: var(--text-1); margin-bottom: 4px; }
+.timeline-step.muted { color: var(--text-4); }
+.timeline-desc { font-size: 14px; color: var(--text-3); line-height: 1.4; }
+
+/* 订单明细 */
+.order-detail-section {
+  margin: 20px 24px 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.order-id-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.order-id-label { font-size: 18px; font-weight: 700; color: var(--text-1); }
+.order-id-num { font-size: 14px; color: var(--text-3); font-family: monospace; }
+.order-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.order-item-row:last-of-type { border-bottom: none; }
+.order-item-img {
+  width: 52px; height: 52px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.order-item-name { font-size: 16px; font-weight: 600; color: var(--text-1); }
+.order-item-extra { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.order-item-price { font-size: 16px; font-weight: 600; color: var(--text-1); flex-shrink: 0; margin-left: auto; }
+
+.order-summary { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+.order-summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.order-sum-label { font-size: 16px; color: var(--text-3); }
+.order-sum-value { font-size: 16px; font-weight: 600; color: var(--text-1); }
+.order-total-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.order-total-label { font-size: 18px; font-weight: 700; color: var(--text-1); }
+.order-total-value { font-size: 24px; font-weight: 800; color: var(--text-1); }
+
+/* ============================================================
+   个人中心 (Profile)
+============================================================ */
+#screen-profile { background: var(--bg); }
+
+.profile-hero {
+  padding: 8px 24px 24px;
+  background: linear-gradient(135deg, var(--primary-pale), var(--surface));
+}
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.profile-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--primary);
+  flex-shrink: 0;
+}
+.profile-name { font-size: 24px; font-weight: 800; color: var(--text-1); }
+.profile-location { font-size: 14px; color: var(--text-3); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+.profile-stats {
+  display: flex;
+  gap: 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.profile-stat {
+  flex: 1;
+  padding: 14px 0;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.profile-stat:last-child { border-right: none; }
+.stat-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+.stat-label { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+/* 订单进度 */
+.progress-section {
+  margin: 20px 24px 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.progress-title { font-size: 20px; font-weight: 700; color: var(--text-1); }
+.progress-link { font-size: 14px; color: var(--primary); }
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.progress-item:last-child { border-bottom: none; }
+.progress-status-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+.progress-item-name { font-size: 18px; font-weight: 600; color: var(--text-1); }
+.progress-item-note { font-size: 14px; color: var(--text-3); margin-top: 2px; }
+.progress-arrow { margin-left: auto; color: var(--text-4); }
+
+/* 菜单列表 */
+.menu-section {
+  margin: 20px 24px 0;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--primary-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.menu-item-text { font-size: 16px; font-weight: 500; color: var(--text-1); flex: 1; }
+.menu-item-arrow { color: var(--text-4); }
+
+/* ===== 深色模式 ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1A1208;
+    --surface: #251A0A;
+    --card: #2D2010;
+    --card-alt: #3A2A15;
+    --border: rgba(255,200,114,0.12);
+    --border-md: rgba(255,200,114,0.20);
+    --text-1: #FFE4BF;
+    --text-2: #FFCA8A;
+    --text-3: #B09060;
+    --text-4: #806840;
+    --text-hint: rgba(255,200,114,0.60);
+    --white-80: rgba(30,20,8,0.80);
+    --primary-pale: rgba(253,158,0,0.15);
+    --primary-ultra: #1A1208;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  .status-bar .time { color: var(--text-1); }
+  .status-bar .icons span { color: var(--text-1); }
+  .bottom-nav { background: rgba(26,18,8,0.85); border-color: var(--border); }
+}
+
+/* ===== 平板适配 (≥768px) ===== */
+@media (min-width: 768px) {
+  body { background: #D4CFC0; }
+  #app-shell {
+    width: 430px;
+    min-height: 100vh;
+    margin: 20px auto;
+    border-radius: 44px;
+    overflow: hidden;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.4), inset 0 0 0 10px rgba(255,255,255,0.1);
+  }
+  .bottom-nav { width: 430px; }
+}
+
+/* ===== 过渡动画 ===== */
+.screen { transition: opacity 0.2s ease; }
+.screen.entering { animation: slideIn 0.25s ease forwards; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+</style>
+</head>
+<body>
+
+<div id="app-shell">
+
+  <!-- ===== 首页 ===== -->
+  <div id="screen-home" class="screen active">
+    <!-- 状态栏 -->
+    <div class="status-bar" style="background:var(--bg);">
+      <span class="time">9:41</span>
+      <div class="icons">
+        <span>●●●</span>
+        <span>WiFi</span>
+        <span>100%</span>
+      </div>
+    </div>
+
+    <!-- 头部 -->
+    <div class="home-header">
+      <div class="home-greeting">
+        <h2>Culinary Concierge</h2>
+        <p>您好，<span>Alex</span> 今天想吃什么？</p>
+      </div>
+      <div class="avatar-sm">
+        <img src="assets/images/19d71baf2e35e9d-a5cad0b5-cb33-467a-b0cc-c046495faf9e.jpg" alt="用户头像" class="img-cover">
+      </div>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="9" cy="9" r="6" stroke="#828075" stroke-width="1.8"/>
+          <path d="M13.5 13.5L17 17" stroke="#828075" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>Search for delicacies or cuisines...</span>
+      </div>
+    </div>
+
+    <!-- 分类 -->
+    <div class="section-header" style="padding-bottom:12px;">
+      <span class="section-title">Categories</span>
+      <span class="view-all" onclick="switchScreen('details')">View All</span>
+    </div>
+    <div class="categories-scroll">
+      <div class="category-chip active" onclick="switchScreen('details')">
+        <div class="category-icon"><img src="assets/images/19d71baf2e769cf-da63910b-cf56-4676-952b-59b8da3f6734.jpg" alt="Pizza"></div>
+        <span class="category-name">Pizza</span>
+      </div>
+      <div class="category-chip" onclick="switchScreen('details')">
+        <div class="category-icon"><img src="assets/images/19d71baf2e7aeaa-5389498e-5c06-472a-aab2-a83426127f63.jpg" alt="Sushi"></div>
+        <span class="category-name">Sushi</span>
+      </div>
+      <div class="category-chip" onclick="switchScreen('details')">
+        <div class="category-icon"><img src="assets/images/19d71baf2e76174-1edb005d-5e5b-4a6d-9c14-7cc9995f514a.jpg" alt="Burgers"></div>
+        <span class="category-name">Burgers</span>
+      </div>
+      <div class="category-chip" onclick="switchScreen('details')">
+        <div class="category-icon"><img src="assets/images/19d71baf2e6da7c-fa09fb80-2e37-4285-b882-cb82dba58117.jpg" alt="Desserts"></div>
+        <span class="category-name">Desserts</span>
+      </div>
+      <div class="category-chip" onclick="switchScreen('details')">
+        <div class="category-icon"><img src="assets/images/19d71baf2e6d610-94f44378-2c55-4625-981b-29210332a932.jpg" alt="Salads"></div>
+        <span class="category-name">Salads</span>
+      </div>
+    </div>
+
+    <!-- 推荐 -->
+    <div class="section-header">
+      <span class="section-title" style="font-size:22px;">Recommended for you</span>
+    </div>
+    <div class="recommend-scroll">
+      <div class="recommend-card" onclick="switchScreen('details')">
+        <img src="assets/images/19d71baf2e500c1-38798f54-183d-4b9c-95c0-ca0ac1228543.jpg" alt="Premium Bowl" class="recommend-img">
+        <div class="recommend-info">
+          <div class="recommend-name">Premium Harvest Bowl</div>
+          <div class="recommend-desc">A symphony of seasonal textures featuring truffle-infused quinoa, wild mushrooms and heirloom vegetables</div>
+          <div class="recommend-meta">
+            <span class="recommend-meta">
+              <span class="rating-star">★</span>
+              <span class="rating-score">4.9</span>
+            </span>
+            <span class="dot">•</span>
+            <span class="time">25-30 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="recommend-card" onclick="switchScreen('details')">
+        <img src="assets/images/19d71baf2e5daed-efcd308d-8acf-48eb-94da-3920c82cb884.jpg" alt="Street Grill" class="recommend-img">
+        <div class="recommend-info">
+          <div class="recommend-name">Street Grill Selection</div>
+          <div class="recommend-desc">Chef's signature grilled specialties with house-made sauces and freshly baked artisan bread</div>
+          <div class="recommend-meta">
+            <span class="rating-star">★</span>
+            <span class="rating-score">4.7</span>
+            <span class="dot">•</span>
+            <span class="time">15-20 min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 附近餐厅 -->
+    <div class="section-header">
+      <span class="section-title">Nearby Restaurants</span>
+      <button class="filter-btn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M1 3h12M3 7h8M5 11h4" stroke="#604100" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Filter
+      </button>
+    </div>
+
+    <div class="restaurant-list" style="padding-bottom:24px;">
+      <div class="restaurant-card" onclick="switchScreen('details')">
+        <img src="assets/images/19d71baf2e4743f-44591efa-8653-48e1-aeb1-94d77b98d9ae.jpg" alt="L'Oasis" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">L'Oasis Brasserie</div>
+          <div class="restaurant-cuisine">French · Gourmet · Coffee</div>
+          <div class="restaurant-tags">
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.8</span>
+            <span class="restaurant-tag-item">📍 2.4 km</span>
+            <span class="restaurant-tag-item">⏱ 35 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card" onclick="switchScreen('details')">
+        <img src="assets/images/19d71baf2e4d9c9-81a69967-bbcb-47e3-85d9-386c45170858.jpg" alt="Neo Pizza" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">Neo Pizza Co.</div>
+          <div class="restaurant-cuisine">Italian · Artisan · Sourdough</div>
+          <div class="restaurant-tags">
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.6</span>
+            <span class="restaurant-tag-item">📍 1.8 km</span>
+            <span class="restaurant-tag-item">⏱ 20 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card" onclick="switchScreen('details')">
+        <img src="assets/images/19d71baf2e437d4-f9a208d0-c47e-430f-a2b9-29af59934636.jpg" alt="The Green Deli" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">The Green Deli</div>
+          <div class="restaurant-cuisine">Healthy · Salads · Vegan</div>
+          <div class="restaurant-tags">
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.8</span>
+            <span class="restaurant-tag-item">📍 0.9 km</span>
+            <span class="restaurant-tag-item">⏱ 15 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card" onclick="switchScreen('details')">
+        <img src="assets/images/19d71baf2e3587d-78fd0684-a10e-4bd0-b34d-e0647a290f07.jpg" alt="Sakura Sushi" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">Sakura Sushi Bar</div>
+          <div class="restaurant-cuisine">Japanese · Premium · Omakase</div>
+          <div class="restaurant-tags">
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.9</span>
+            <span class="restaurant-tag-item">📍 3.1 km</span>
+            <span class="restaurant-tag-item">⏱ 40 min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /screen-home -->
+
+
+  <!-- ===== 餐厅详情 ===== -->
+  <div id="screen-details" class="screen">
+    <!-- 英雄区图 -->
+    <div class="detail-hero">
+      <img src="assets/images/19d71baf2eae1d7-60570c5f-a922-4990-afa2-419380d4e769.jpg" alt="Restaurant">
+      <div class="detail-hero-overlay"></div>
+      <div class="detail-hero-back" onclick="switchScreen('home')">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M13 17L7 10L13 3" stroke="#412A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="detail-hero-fav">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 17C10 17 3 13 3 7.5C3 5.5 4.5 4 6.5 4C8 4 9.2 4.9 10 6.1C10.8 4.9 12 4 13.5 4C15.5 4 17 5.5 17 7.5C17 13 10 17 10 17Z" stroke="#A84433" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="detail-hero-title">
+        <h1>Le Jardin Gastro</h1>
+      </div>
+    </div>
+
+    <!-- 元信息 -->
+    <div class="detail-meta-bar">
+      <div class="detail-meta-item">
+        <span class="detail-meta-label">Delivery</span>
+        <span class="detail-meta-value" style="color:var(--success);">Free</span>
+      </div>
+      <div class="detail-meta-item">
+        <span class="detail-meta-label">Time</span>
+        <span class="detail-meta-value">25 min</span>
+      </div>
+      <div class="detail-meta-item">
+        <span class="detail-meta-label">Distance</span>
+        <span class="detail-meta-value">1.2 km</span>
+      </div>
+    </div>
+
+    <!-- 招牌菜 -->
+    <div style="padding:20px 24px 0;">
+      <div class="section-header" style="padding:0;margin-bottom:14px;">
+        <span class="section-title">Popular Dishes</span>
+      </div>
+    </div>
+    <div class="signature-scroll">
+      <div class="signature-chip active">
+        <div class="sig-img-wrap"><img src="assets/images/19d71baf2eacbe9-b2d3e9d9-bfd9-41b7-8b3a-dbbc1e1a678c.jpg" alt="Truffle"></div>
+        <span class="sig-name">Truffle Tagliatelle</span>
+      </div>
+      <div class="signature-chip">
+        <div class="sig-img-wrap"><img src="assets/images/19d71baf2eab385-b74edf12-0ecf-447f-bb39-fae8c9c11744.jpg" alt="Salad"></div>
+        <span class="sig-name">Heirloom Salad</span>
+      </div>
+      <div class="signature-chip">
+        <div class="sig-img-wrap"><img src="assets/images/19d71baf2e97d87-b5113ba6-2e02-4831-8785-2327e0edba4a.jpg" alt="Steak"></div>
+        <span class="sig-name">Wagyu Steak</span>
+      </div>
+      <div class="signature-chip">
+        <div class="sig-img-wrap"><img src="assets/images/19d71baf2e9fe18-768dbead-cbb3-4063-839a-91a38de8dd37.jpg" alt="Dessert"></div>
+        <span class="sig-name">Fondant Chocolat</span>
+      </div>
+      <div class="signature-chip">
+        <div class="sig-img-wrap"><img src="assets/images/19d71baf2e8a344-edc45b59-fb7b-4034-a8a5-1bf7100cbd9c.jpg" alt="Salmon"></div>
+        <span class="sig-name">Atlantic Salmon</span>
+      </div>
+      <div class="signature-chip">
+        <div class="sig-img-wrap"><img src="assets/images/19d71baf2e823bb-7f277b2f-2cd6-4d53-9783-bae849f7b84f.jpg" alt="Ribs"></div>
+        <span class="sig-name">Slow-Roasted Ribs</span>
+      </div>
+    </div>
+
+    <!-- 菜品列表 -->
+    <div class="dish-list" style="padding-bottom:24px;">
+      <div class="dish-card" onclick="switchScreen('cart')">
+        <img src="assets/images/19d71baf2eacbe9-b2d3e9d9-bfd9-41b7-8b3a-dbbc1e1a678c.jpg" alt="Truffle" class="dish-img">
+        <div class="dish-info">
+          <div class="dish-name">Truffle Tagliatelle</div>
+          <div class="dish-desc">Handmade pasta tossed in a creamy black truffle sauce with aged Parmigiano</div>
+          <div class="dish-price-row">
+            <span class="dish-price">$24.00</span>
+            <button class="add-btn" onclick="event.stopPropagation();switchScreen('cart')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card" onclick="switchScreen('cart')">
+        <img src="assets/images/19d71baf2eab385-b74edf12-0ecf-447f-bb39-fae8c9c11744.jpg" alt="Salad" class="dish-img">
+        <div class="dish-info">
+          <div class="dish-name">Summer Heirloom Salad</div>
+          <div class="dish-desc">Colorful heirloom tomatoes, avocado, burrata and basil oil dressing</div>
+          <div class="dish-price-row">
+            <span class="dish-price">$18.50</span>
+            <button class="add-btn" onclick="event.stopPropagation();switchScreen('cart')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card" onclick="switchScreen('cart')">
+        <img src="assets/images/19d71baf2e97d87-b5113ba6-2e02-4831-8785-2327e0edba4a.jpg" alt="Steak" class="dish-img">
+        <div class="dish-info">
+          <div class="dish-name">Wagyu Steak Frites</div>
+          <div class="dish-desc">8oz A5 Wagyu beef served with truffle frites and béarnaise sauce</div>
+          <div class="dish-price-row">
+            <span class="dish-price">$42.00</span>
+            <button class="add-btn" onclick="event.stopPropagation();switchScreen('cart')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card" onclick="switchScreen('cart')">
+        <img src="assets/images/19d71baf2e9fe18-768dbead-cbb3-4063-839a-91a38de8dd37.jpg" alt="Dessert" class="dish-img">
+        <div class="dish-info">
+          <div class="dish-name">Fondant au Chocolat</div>
+          <div class="dish-desc">Warm dark chocolate cake with a molten center and vanilla crème anglaise</div>
+          <div class="dish-price-row">
+            <span class="dish-price">$14.00</span>
+            <button class="add-btn" onclick="event.stopPropagation();switchScreen('cart')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card" onclick="switchScreen('cart')">
+        <img src="assets/images/19d71baf2e8a344-edc45b59-fb7b-4034-a8a5-1bf7100cbd9c.jpg" alt="Salmon" class="dish-img">
+        <div class="dish-info">
+          <div class="dish-name">Atlantic Salmon</div>
+          <div class="dish-desc">Sustainably sourced salmon with honey glaze, capers and herbed risotto</div>
+          <div class="dish-price-row">
+            <span class="dish-price">$28.00</span>
+            <button class="add-btn" onclick="event.stopPropagation();switchScreen('cart')">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card" onclick="switchScreen('cart')">
+        <img src="assets/images/19d71baf2e823bb-7f277b2f-2cd6-4d53-9783-bae849f7b84f.jpg" alt="Ribs" class="dish-img">
+        <div class="dish-info">
+          <div class="dish-name">Slow-Roasted Ribs</div>
+          <div class="dish-desc">12-hour slow-cooked pork ribs with a house-made BBQ glaze and coleslaw</div>
+          <div class="dish-price-row">
+            <span class="dish-price">$34.50</span>
+            <button class="add-btn" onclick="event.stopPropagation();switchScreen('cart')">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-cta">
+      <button class="btn-primary" onclick="switchScreen('cart')">View Basket · $67.00</button>
+    </div>
+  </div><!-- /screen-details -->
+
+
+  <!-- ===== 购物车 ===== -->
+  <div id="screen-cart" class="screen">
+    <div class="status-bar" style="background:var(--bg);">
+      <span class="time">9:41</span>
+      <div class="icons"><span>●●●</span><span>WiFi</span><span>100%</span></div>
+    </div>
+
+    <div class="cart-header">
+      <div class="cart-title">Your Basket</div>
+      <div class="cart-subtitle">3 Items · Le Jardin Gastro</div>
+    </div>
+
+    <div class="cart-list">
+      <div class="cart-item">
+        <img src="assets/images/19d71baf2ec3db5-d98e0176-f86f-42e5-9c18-255ebbc6b7f8.jpg" alt="Salmon Poke" class="cart-item-img">
+        <div class="cart-item-info">
+          <div class="cart-item-name">Salmon Poke Oasis</div>
+          <div class="cart-item-extra">Extra Avocado, No Onions</div>
+          <div class="cart-item-price">$24.50</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn minus">−</button>
+          <span class="qty-num">1</span>
+          <button class="qty-btn plus">+</button>
+        </div>
+      </div>
+
+      <div class="cart-item">
+        <img src="assets/images/19d71baf2ecf4ab-a844463d-b14a-49b4-a245-2a755ac3fc2c.jpg" alt="Truffle Pizza" class="cart-item-img">
+        <div class="cart-item-info">
+          <div class="cart-item-name">Truffle Marguerita</div>
+          <div class="cart-item-extra">Stone-fired sourdough</div>
+          <div class="cart-item-price">$18.00</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn minus">−</button>
+          <span class="qty-num">2</span>
+          <button class="qty-btn plus">+</button>
+        </div>
+      </div>
+
+      <div class="cart-item">
+        <img src="assets/images/19d71baf2ebe831-f3220b4e-dabc-4e19-96f1-067fd4ecd1cc.jpg" alt="Dessert" class="cart-item-img">
+        <div class="cart-item-info">
+          <div class="cart-item-name">Fondant au Chocolat</div>
+          <div class="cart-item-extra">Classic preparation</div>
+          <div class="cart-item-price">$14.00</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn minus">−</button>
+          <span class="qty-num">1</span>
+          <button class="qty-btn plus">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 配送地址 -->
+    <div class="delivery-section">
+      <div class="section-label">Delivery Details</div>
+      <div class="delivery-address-row">
+        <div class="delivery-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2C7.24 2 5 4.24 5 7C5 11.25 10 18 10 18C10 18 15 11.25 15 7C15 4.24 12.76 2 10 2ZM10 9C8.9 9 8 8.1 8 7C8 5.9 8.9 5 10 5C11.1 5 12 5.9 12 7C12 8.1 11.1 9 10 9Z" fill="#FD9E00"/>
+          </svg>
+        </div>
+        <div class="address-info">
+          <div class="address-main">The Penthouse,<br>Skyview Towers</div>
+          <div class="address-sub">88 Celestial Way,<br>Manhattan, NY</div>
+        </div>
+        <span class="change-link">Change</span>
+      </div>
+    </div>
+
+    <!-- 支付方式 -->
+    <div class="payment-section">
+      <div class="section-label">Payment Method</div>
+      <div class="payment-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:40px;height:26px;background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:6px;display:flex;align-items:center;justify-content:center;">
+            <span style="color:#FD9E00;font-size:10px;font-weight:800;">VISA</span>
+          </div>
+          <span style="font-size:16px;color:var(--text-1);font-weight:500;">•••• 4892</span>
+        </div>
+        <span style="font-size:14px;color:var(--primary);">Change</span>
+      </div>
+      <div class="payment-divider"></div>
+      <div class="payment-row">
+        <span class="payment-label">Subtotal</span>
+        <span class="payment-value">$60.50</span>
+      </div>
+      <div class="payment-row">
+        <span class="payment-label">Service Concierge Fee</span>
+        <span class="payment-value">$4.00</span>
+      </div>
+      <div class="payment-row">
+        <span class="payment-label">Delivery Partner</span>
+        <span class="payment-value">$2.50</span>
+      </div>
+      <div class="payment-divider"></div>
+      <div class="total-row">
+        <span class="total-label">Total Due</span>
+        <span class="total-value">$67.00</span>
+      </div>
+    </div>
+
+    <div class="cart-cta">
+      <button class="btn-primary" onclick="switchScreen('tracking')">Place Secure Order</button>
+      <div class="cart-terms">By placing your order, you agree to the Concierge Terms of Service. Payment is processed securely via encrypted channels.</div>
+    </div>
+  </div><!-- /screen-cart -->
+
+
+  <!-- ===== 订单追踪 ===== -->
+  <div id="screen-tracking" class="screen">
+    <!-- 地图 -->
+    <div class="tracking-map">
+      <img src="assets/images/19d71baf2e2a7cc-1e0e1255-3cb9-4a15-8a46-fd2be2053157.jpg" alt="Map">
+      <div class="tracking-map-overlay"></div>
+    </div>
+
+    <!-- ETA -->
+    <div class="tracking-eta-bar">
+      <div class="eta-label">Estimated Arrival</div>
+      <div class="eta-time">12:45 <span style="font-size:28px;font-weight:600;">PM</span></div>
+      <div class="eta-location">📍 Live Location: Baker Street</div>
+    </div>
+
+    <!-- 骑手信息 -->
+    <div class="courier-card">
+      <div class="courier-avatar">
+        <img src="assets/images/19d71baf2ec3db5-d98e0176-f86f-42e5-9c18-255ebbc6b7f8.jpg" alt="Courier" class="img-cover" onerror="this.style.background='#FFE4BF';this.style.display='flex';this.removeAttribute('src')">
+      </div>
+      <div class="courier-info">
+        <div class="courier-section-label">Your Concierge</div>
+        <div class="courier-name">Marcus Webb</div>
+        <div class="courier-rating">
+          <span class="rating-star">★</span>
+          <span class="courier-rating-score">4.9</span>
+          <span class="courier-rating-count">(1,240 deliveries)</span>
+        </div>
+      </div>
+      <div class="call-btn">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M6 2C5.4 2 4.8 2.3 4.4 2.8L3.2 4.2C2.4 5.1 2.4 6.4 3.2 7.3C4.2 8.5 5.4 9.9 7 11.5C8.6 13.1 10 14.3 11.2 15.3C12.1 16.1 13.4 16.1 14.3 15.3L15.7 14.1C16.2 13.7 16.5 13.1 16.5 12.5C16.5 11.9 16.2 11.3 15.7 10.9L14.2 9.7C13.7 9.3 13 9.2 12.4 9.4L11.5 9.7C11.2 9.8 10.9 9.7 10.7 9.5L9 7.8C8.8 7.6 8.7 7.3 8.8 7L9.1 6.1C9.3 5.5 9.2 4.8 8.8 4.3L7.6 2.8C7.2 2.3 6.6 2 6 2Z" fill="#FD9E00"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 时间线 -->
+    <div class="timeline-section">
+      <div class="timeline-title">Order Journey</div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-indicator">
+            <div class="timeline-dot done"></div>
+            <div class="timeline-line active"></div>
+          </div>
+          <div class="timeline-content" style="padding-bottom:20px;">
+            <div class="timeline-step">Order Confirmed</div>
+            <div class="timeline-desc">12:10 PM · We've received your request.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-indicator">
+            <div class="timeline-dot done"></div>
+            <div class="timeline-line active"></div>
+          </div>
+          <div class="timeline-content" style="padding-bottom:20px;">
+            <div class="timeline-step">Preparing</div>
+            <div class="timeline-desc">12:25 PM · The chef is crafting your meal.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-indicator">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-content" style="padding-bottom:20px;">
+            <div class="timeline-step">On the Way</div>
+            <div class="timeline-desc">12:35 PM · Marcus is 1.2 miles away.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-indicator">
+            <div class="timeline-dot"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-step muted">Delivered</div>
+            <div class="timeline-desc">Estimated arrival 12:45 PM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 订单明细 -->
+    <div class="order-detail-section">
+      <div class="order-id-row">
+        <span class="order-id-label">Order Details</span>
+        <span class="order-id-num">#CC-89234</span>
+      </div>
+
+      <div class="order-item-row">
+        <img src="assets/images/19d71baf2eacbe9-b2d3e9d9-bfd9-41b7-8b3a-dbbc1e1a678c.jpg" alt="Risotto" class="order-item-img">
+        <div>
+          <div class="order-item-name">Autumn Truffle Risotto</div>
+          <div class="order-item-extra">Extra Parmesan, No pine nuts</div>
+        </div>
+        <span class="order-item-price">1 × $32.00</span>
+      </div>
+
+      <div class="order-item-row">
+        <img src="assets/images/19d71baf2e9fe18-768dbead-cbb3-4063-839a-91a38de8dd37.jpg" alt="Pastry" class="order-item-img">
+        <div>
+          <div class="order-item-name">Salted Caramel Glaze</div>
+          <div class="order-item-extra">Artisan Pastry Selection</div>
+        </div>
+        <span class="order-item-price">2 × $12.00</span>
+      </div>
+
+      <div class="order-summary">
+        <div class="order-summary-row">
+          <span class="order-sum-label">Subtotal</span>
+          <span class="order-sum-value">$56.00</span>
+        </div>
+        <div class="order-summary-row">
+          <span class="order-sum-label">Concierge Fee</span>
+          <span class="order-sum-value">$4.50</span>
+        </div>
+        <div class="order-total-row">
+          <span class="order-total-label">Total</span>
+          <span class="order-total-value">$60.50</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:24px;"></div>
+  </div><!-- /screen-tracking -->
+
+
+  <!-- ===== 个人中心 ===== -->
+  <div id="screen-profile" class="screen">
+    <div class="status-bar" style="background:var(--primary-pale);">
+      <span class="time">9:41</span>
+      <div class="icons"><span>●●●</span><span>WiFi</span><span>100%</span></div>
+    </div>
+
+    <!-- 个人信息 -->
+    <div class="profile-hero">
+      <div class="profile-top">
+        <div class="profile-avatar">
+          <img src="assets/images/19d71baf2e35e9d-a5cad0b5-cb33-467a-b0cc-c046495faf9e.jpg" alt="Profile" class="img-cover">
+        </div>
+        <div>
+          <div class="profile-name">Alex Chen</div>
+          <div class="profile-location">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1C4.8 1 3 2.8 3 5C3 8.3 7 13 7 13C7 13 11 8.3 11 5C11 2.8 9.2 1 7 1Z" fill="#FD9E00"/>
+            </svg>
+            Manhattan, New York
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="stat-value">47</div>
+          <div class="stat-label">Orders</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-value">12</div>
+          <div class="stat-label">Favorites</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-value" style="color:var(--success);">$2.4k</div>
+          <div class="stat-label">Spent</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 近期订单 -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-title">Recent Orders</span>
+        <span class="progress-link" onclick="switchScreen('tracking')">View All</span>
+      </div>
+      <div class="progress-item">
+        <div class="progress-status-dot"></div>
+        <div>
+          <div class="progress-item-name">Le Jardin Gastro</div>
+          <div class="progress-item-note">On the way · Arriving at 12:45 PM</div>
+        </div>
+        <span class="progress-arrow">›</span>
+      </div>
+      <div class="progress-item">
+        <div class="progress-status-dot" style="background:var(--success);"></div>
+        <div>
+          <div class="progress-item-name">Sakura Sushi Bar</div>
+          <div class="progress-item-note">Delivered · Yesterday 7:30 PM</div>
+        </div>
+        <span class="progress-arrow">›</span>
+      </div>
+    </div>
+
+    <!-- 收藏餐厅 -->
+    <div style="margin:20px 24px 0;">
+      <div class="section-header" style="padding:0;margin-bottom:14px;">
+        <span class="section-title">Favorites</span>
+        <span class="view-all">8 saved</span>
+      </div>
+      <div style="display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;">
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="switchScreen('details')">
+          <div style="width:100px;height:80px;border-radius:12px;overflow:hidden;margin-bottom:6px;">
+            <img src="assets/images/19d71baf2e4743f-44591efa-8653-48e1-aeb1-94d77b98d9ae.jpg" alt="L'Oasis" class="img-cover">
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-1);">L'Oasis</div>
+        </div>
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="switchScreen('details')">
+          <div style="width:100px;height:80px;border-radius:12px;overflow:hidden;margin-bottom:6px;">
+            <img src="assets/images/19d71baf2e4d9c9-81a69967-bbcb-47e3-85d9-386c45170858.jpg" alt="Neo Pizza" class="img-cover">
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-1);">Neo Pizza Co.</div>
+        </div>
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="switchScreen('details')">
+          <div style="width:100px;height:80px;border-radius:12px;overflow:hidden;margin-bottom:6px;">
+            <img src="assets/images/19d71baf2e3587d-78fd0684-a10e-4bd0-b34d-e0647a290f07.jpg" alt="Sakura" class="img-cover">
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-1);">Sakura Sushi</div>
+        </div>
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="switchScreen('details')">
+          <div style="width:100px;height:80px;border-radius:12px;overflow:hidden;margin-bottom:6px;">
+            <img src="assets/images/19d71baf2e437d4-f9a208d0-c47e-430f-a2b9-29af59934636.jpg" alt="Green Deli" class="img-cover">
+          </div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-1);">The Green Deli</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 菜单 -->
+    <div class="menu-section" style="margin:20px 24px;">
+      <div class="menu-item">
+        <div class="menu-item-icon">⚙️</div>
+        <span class="menu-item-text">Privacy Settings</span>
+        <span class="menu-item-arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-icon">🔔</div>
+        <span class="menu-item-text">Notifications</span>
+        <span class="menu-item-arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-icon">💳</div>
+        <span class="menu-item-text">Payment Methods</span>
+        <span class="menu-item-arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-icon">❓</div>
+        <span class="menu-item-text">Help Center</span>
+        <span class="menu-item-arrow">›</span>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-icon" style="background:var(--danger-light);">🚪</div>
+        <span class="menu-item-text" style="color:var(--danger);">Sign Out</span>
+        <span class="menu-item-arrow">›</span>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+  </div><!-- /screen-profile -->
+
+
+  <!-- ===== 底部导航 ===== -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchScreen('home')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 12L12 4L21 12V21H15V15H9V21H3V12Z" fill="#828075"/>
+        </svg>
+      </div>
+      <span class="nav-label">Discover</span>
+    </div>
+    <div class="nav-item" id="nav-orders" onclick="switchScreen('tracking')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9 5H7C5.9 5 5 5.9 5 7V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V7C19 5.9 18.1 5 17 5H15M9 5C9 5.6 9.4 6 10 6H14C14.6 6 15 5.6 15 5M9 5C9 4.4 9.4 4 10 4H14C14.6 4 15 4.4 15 5M9 12H15M9 16H13" stroke="#828075" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-label">Orders</span>
+    </div>
+    <div class="nav-item" id="nav-cart" onclick="switchScreen('cart')">
+      <div class="nav-icon">
+        <div class="nav-badge">3</div>
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M6 2L3 6V20C3 21.1 3.9 22 5 22H19C20.1 22 21 21.1 21 20V6L18 2H6Z" stroke="#828075" stroke-width="1.8"/>
+          <path d="M3 6H21M16 10C16 12.2 14.2 14 12 14C9.8 14 8 12.2 8 10" stroke="#828075" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-label">Cart</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchScreen('profile')">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="#828075" stroke-width="1.8"/>
+          <path d="M4 20C4 17.8 7.6 16 12 16C16.4 16 20 17.8 20 20" stroke="#828075" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+
+</div><!-- /app-shell -->
+
+<script>
+function switchScreen(name) {
+  // 隐藏所有页面
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  // 显示目标页面
+  const target = document.getElementById('screen-' + name);
+  if (target) {
+    target.classList.add('active');
+    target.classList.add('entering');
+    setTimeout(() => target.classList.remove('entering'), 300);
+  }
+
+  // 激活对应导航
+  const navMap = { home: 'nav-home', tracking: 'nav-orders', cart: 'nav-cart', profile: 'nav-profile' };
+  const navId = navMap[name];
+  if (navId) {
+    const navEl = document.getElementById(navId);
+    if (navEl) navEl.classList.add('active');
+  }
+
+  // 滚动到顶部
+  if (target) target.scrollTop = 0;
+}
+
+// 数量控制
+document.querySelectorAll('.qty-control').forEach(ctrl => {
+  const minus = ctrl.querySelector('.minus');
+  const plus = ctrl.querySelector('.plus');
+  const num = ctrl.querySelector('.qty-num');
+  minus.addEventListener('click', () => {
+    const v = parseInt(num.textContent);
+    if (v > 0) num.textContent = v - 1;
+  });
+  plus.addEventListener('click', () => {
+    const v = parseInt(num.textContent);
+    num.textContent = v + 1;
+  });
+});
+</script>
+
+</body>
+</html>

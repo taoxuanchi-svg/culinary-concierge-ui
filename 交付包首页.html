@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轻量小外卖 · UI交付包</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, 'PingFang SC', sans-serif;
+  background: linear-gradient(135deg, #FFF4EB 0%, #FFFBFF 100%);
+  min-height: 100vh;
+  padding: 40px 20px 60px;
+  color: #412A00;
+}
+.container { max-width: 600px; margin: 0 auto; }
+.header { text-align: center; margin-bottom: 40px; }
+.header .logo {
+  width: 72px; height: 72px;
+  background: #FD9E00;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 36px;
+  box-shadow: 0 8px 24px rgba(253,158,0,0.3);
+}
+.header h1 { font-size: 28px; font-weight: 800; color: #412A00; margin-bottom: 8px; }
+.header p { font-size: 16px; color: #77706B; }
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(65,42,0,0.08);
+}
+.card h2 { font-size: 18px; font-weight: 700; color: #412A00; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card h2 .emoji { font-size: 20px; }
+
+.file-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.file-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: #FFF4EB;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #412A00;
+  transition: transform 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+.file-item:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(253,158,0,0.2); }
+.file-item .file-icon { font-size: 32px; }
+.file-item .file-name { font-size: 13px; font-weight: 600; text-align: center; }
+.file-item .file-desc { font-size: 11px; color: #828075; text-align: center; }
+
+.step-list { display: flex; flex-direction: column; gap: 14px; }
+.step-item { display: flex; gap: 14px; align-items: flex-start; }
+.step-num {
+  width: 28px; height: 28px;
+  background: #FD9E00;
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  flex-shrink: 0;
+}
+.step-content {}
+.step-title { font-size: 15px; font-weight: 600; color: #412A00; margin-bottom: 4px; }
+.step-desc { font-size: 13px; color: #77706B; line-height: 1.5; }
+code {
+  background: #FFF4EB;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 13px;
+  color: #A84433;
+}
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #DFF6E2; color: #0A8A3A; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-orange { background: #FFE4BF; color: #E08A00; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat { text-align: center; padding: 14px; background: #FFF4EB; border-radius: 14px; }
+.stat-value { font-size: 24px; font-weight: 800; color: #FD9E00; }
+.stat-label { font-size: 12px; color: #77706B; margin-top: 4px; }
+
+.highlight-box {
+  background: linear-gradient(135deg, #FD9E00, #FF6B35);
+  color: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 16px;
+}
+.highlight-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+.highlight-box p { font-size: 14px; opacity: 0.9; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">🍜</div>
+    <h1>轻量小外卖 UI交付包</h1>
+    <p>Culinary Concierge · 完整前端交付物</p>
+  </div>
+
+  <!-- 统计 -->
+  <div class="card">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">5</div>
+        <div class="stat-label">设计页面</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">44</div>
+        <div class="stat-label">原始图片</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">3</div>
+        <div class="stat-label">HTML文件</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文件列表 -->
+  <div class="card">
+    <h2><span class="emoji">📁</span> 交付文件列表</h2>
+    <div class="file-grid">
+      <a href="index.html" class="file-item">
+        <span class="file-icon">📱</span>
+        <span class="file-name">完整App</span>
+        <span class="file-desc">5个页面 · 可交互<br>推荐在此打开</span>
+      </a>
+      <a href="深色模式.html" class="file-item">
+        <span class="file-icon">🌙</span>
+        <span class="file-name">深色模式版</span>
+        <span class="file-desc">Dark Mode<br>强制深色显示</span>
+      </a>
+      <a href="设计规范文档.md" class="file-item">
+        <span class="file-icon">📋</span>
+        <span class="file-name">设计规范文档</span>
+        <span class="file-desc">色值/字体/间距<br>完整设计系统</span>
+      </a>
+      <a href="design_tokens.json" class="file-item">
+        <span class="file-icon">🎨</span>
+        <span class="file-name">设计令牌JSON</span>
+        <span class="file-desc">可直接导入<br>开发使用</span>
+      </a>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="file-item" style="flex-direction:row;justify-content:flex-start;gap:12px;" onclick="window.open('assets/图片预览.html')">
+        <span class="file-icon">🖼️</span>
+        <div>
+          <div class="file-name" style="text-align:left;">素材图片文件夹</div>
+          <div class="file-desc" style="text-align:left;">assets/images/ · 44张原始切图</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 包含的页面 -->
+  <div class="card">
+    <h2><span class="emoji">✅</span> 已还原页面</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EBE8DB;">
+        <div style="font-size:15px;font-weight:600;">首页 (Home)</div>
+        <span class="badge">✓ 完成</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EBE8DB;">
+        <div style="font-size:15px;font-weight:600;">餐厅详情 (Details)</div>
+        <span class="badge">✓ 完成</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EBE8DB;">
+        <div style="font-size:15px;font-weight:600;">购物车 (Cart)</div>
+        <span class="badge">✓ 完成</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EBE8DB;">
+        <div style="font-size:15px;font-weight:600;">订单追踪 (Tracking)</div>
+        <span class="badge">✓ 完成</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;">
+        <div style="font-size:15px;font-weight:600;">个人中心 (Profile)</div>
+        <span class="badge">✓ 完成</span>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="badge-orange badge">深色模式</span>
+      <span class="badge-orange badge">平板适配</span>
+      <span class="badge-orange badge">可交互导航</span>
+      <span class="badge-orange badge">44张原始图片</span>
+    </div>
+  </div>
+
+  <!-- iPhone查看步骤 -->
+  <div class="card">
+    <h2><span class="emoji">📲</span> 在 iPhone 上查看全部页面</h2>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">确认整个文件夹在电脑上</div>
+          <div class="step-desc">交付包路径：<code>/Users/txc/Downloads/ui_delivery/</code><br>文件夹内必须包含：<code>index.html</code> + <code>assets/</code> 文件夹（不能只拷贝HTML）</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">方法A：用AirDrop传到手机（最简单）</div>
+          <div class="step-desc">1. 选中整个 <code>ui_delivery</code> 文件夹<br>2. 右键 → 点击「传输」或「分享」→「AirDrop」<br>3. 选择您的 iPhone<br>4. 手机端收到后，用 <strong>「文件」App</strong> 打开 <code>index.html</code></div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">方法B：用本机网络预览（推荐开发者）</div>
+          <div class="step-desc">
+            在终端输入：<code>cd /Users/txc/Downloads/ui_delivery && python3 -m http.server 8080</code><br>
+            然后在手机 Safari 输入：<code>http://[电脑IP]:8080</code><br>
+            （电脑IP可在「系统偏好设置→网络」查看）
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">方法C：用 iCloud Drive 同步</div>
+          <div class="step-desc">1. 将 <code>ui_delivery</code> 文件夹拖入 iCloud Drive<br>2. 等待同步完成（看Wi-Fi速度，约1-2分钟）<br>3. 在 iPhone 「文件」App → iCloud Drive → 找到文件夹<br>4. 点击 <code>index.html</code> 即可在 Safari 打开</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">在手机上操作页面</div>
+          <div class="step-desc">
+            ✅ 底部有4个导航按钮：<strong>Discover / Orders / Cart / Profile</strong><br>
+            ✅ 点击餐厅或菜品卡片可以跳转到详情页<br>
+            ✅ 点击「+」可以跳转到购物车<br>
+            ✅ 点击「Place Order」可以查看订单追踪<br>
+            🌙 如需查看深色模式，打开 <code>深色模式.html</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <h3>💡 最快方式提示</h3>
+      <p>如果您的Mac和iPhone在同一Wi-Fi下，在终端运行：<br><strong>cd /Users/txc/Downloads/ui_delivery && python3 -m http.server 8080</strong><br>然后手机Safari打开 http://[Mac的IP地址]:8080 即可，无需传文件！</p>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;font-size:13px;color:#828075;">
+    由 UI全流程自动化Agent团队 生成 · 2026-04-09
+  </div>
+</div>
+</body>
+</html>

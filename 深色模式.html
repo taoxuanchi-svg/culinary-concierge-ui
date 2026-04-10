@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>轻量小外卖 · 深色模式</title>
+<script>
+// 强制深色模式
+document.documentElement.style.colorScheme = 'dark';
+</script>
+<style>
+/* 强制深色模式覆盖 */
+:root {
+  --primary: #FD9E00;
+  --primary-dark: #E08A00;
+  --primary-light: #4A2D00;
+  --primary-pale: #2D1A00;
+  --primary-ultra: #1A1208;
+  --success: #21C45D;
+  --danger: #E87060;
+  --danger-light: rgba(232,112,96,0.15);
+
+  --bg: #1A1208;
+  --surface: #251A0A;
+  --card: #2D2010;
+  --card-alt: #3A2A15;
+  --border: rgba(255,200,114,0.10);
+  --border-md: rgba(255,200,114,0.18);
+
+  --text-1: #FFE4BF;
+  --text-2: #FFCA8A;
+  --text-3: #A08050;
+  --text-4: #705830;
+  --text-hint: rgba(255,200,114,0.55);
+
+  --white: #FFFFFF;
+  --white-80: rgba(20,12,0,0.85);
+  --white-50: rgba(20,12,0,0.50);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 100px;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
+
+  --nav-h: 72px;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #0D0804;
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app-shell {
+  width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  overflow-x: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,0.8);
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom));
+  background: var(--bg);
+  overflow-y: auto;
+}
+.screen.active { display: block; }
+
+.status-bar {
+  height: 44px;
+  padding: 14px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: inherit;
+}
+.status-bar .time { font-size: 15px; font-weight: 600; color: var(--text-1); }
+.status-bar .icons { display: flex; gap: 6px; align-items: center; }
+.status-bar .icons span { font-size: 12px; color: var(--text-1); }
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 390px;
+  height: var(--nav-h);
+  background: rgba(20,12,0,0.90);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 10px;
+  z-index: 200;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 2px 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item .nav-icon {
+  width: 24px; height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.nav-item .nav-icon svg { width: 24px; height: 24px; }
+.nav-item .nav-label { font-size: 11px; color: var(--text-4); font-weight: 400; }
+.nav-item.active .nav-label { color: var(--primary); font-weight: 600; }
+.nav-badge {
+  position: absolute;
+  top: -4px; right: -6px;
+  background: var(--danger);
+  color: white;
+  font-size: 9px; font-weight: 700;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  margin-bottom: 16px;
+}
+.section-title { font-size: 20px; font-weight: 700; color: var(--text-1); }
+.view-all { font-size: 14px; color: var(--primary); font-weight: 500; }
+.img-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* 首页 */
+.home-header { padding: 8px 24px 16px; display: flex; align-items: center; justify-content: space-between; }
+.home-greeting h2 { font-size: 24px; font-weight: 800; color: var(--text-1); letter-spacing: -0.5px; }
+.home-greeting p { font-size: 14px; color: var(--text-3); margin-top: 2px; }
+.home-greeting p span { color: var(--primary); font-weight: 600; }
+.avatar-sm { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; border: 2px solid #4A2D00; }
+
+.search-wrap { padding: 0 24px 20px; }
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border-radius: var(--radius-full);
+  padding: 12px 16px; border: 1px solid var(--border);
+}
+.search-box span { font-size: 16px; color: var(--text-4); }
+
+.categories-scroll { padding: 0 24px 24px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.categories-scroll::-webkit-scrollbar { display: none; }
+.category-chip { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; cursor: pointer; }
+.category-icon { width: 56px; height: 56px; border-radius: var(--radius-md); overflow: hidden; border: 2px solid transparent; background: var(--card); }
+.category-chip.active .category-icon { border-color: var(--primary); }
+.category-name { font-size: 12px; color: var(--text-2); font-weight: 500; }
+
+.recommend-scroll { padding: 0 24px 24px; display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+.recommend-scroll::-webkit-scrollbar { display: none; }
+.recommend-card { width: 280px; flex-shrink: 0; background: var(--card); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md); }
+.recommend-img { width: 100%; height: 180px; object-fit: cover; }
+.recommend-info { padding: 14px 16px; }
+.recommend-name { font-size: 18px; font-weight: 700; color: var(--text-1); margin-bottom: 6px; }
+.recommend-desc { font-size: 14px; color: var(--text-3); line-height: 1.4; margin-bottom: 10px; }
+.rating-star { color: var(--primary); font-size: 12px; }
+.rating-score { font-size: 16px; font-weight: 700; color: var(--text-1); }
+.dot { color: var(--text-4); }
+
+.restaurant-list { padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+.restaurant-card { display: flex; gap: 14px; background: var(--card); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-sm); }
+.restaurant-img { width: 80px; height: 80px; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
+.restaurant-info { flex: 1; }
+.restaurant-name { font-size: 17px; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+.restaurant-cuisine { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
+.restaurant-tag-item { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--text-3); margin-right: 8px; }
+
+.divider { height: 8px; background: var(--card-alt); }
+
+/* 添加到购物车按钮 */
+.add-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%; background: var(--primary);
+  color: white; border: none; font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+
+/* 追踪页 */
+.tracking-eta-bar { background: #5A2800; padding: 16px 24px; }
+.eta-label { font-size: 12px; color: rgba(255,200,114,0.7); margin-bottom: 4px; }
+.eta-time { font-size: 42px; font-weight: 900; color: #FFE4BF; letter-spacing: -1px; }
+.eta-location { font-size: 12px; color: rgba(255,200,114,0.7); margin-top: 4px; }
+
+.btn-primary { background: var(--primary); color: white; border: none; border-radius: var(--radius-full); font-size: 16px; font-weight: 600; padding: 16px 24px; cursor: pointer; width: 100%; }
+
+@media (min-width: 768px) {
+  body { background: #060402; }
+  #app-shell { width: 430px; margin: 20px auto; border-radius: 44px; }
+  .bottom-nav { width: 430px; }
+}
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <div id="screen-home" class="screen active">
+    <div class="status-bar" style="background:var(--bg);">
+      <span class="time">9:41</span>
+      <div class="icons"><span>●●●</span><span>WiFi</span><span>100%</span></div>
+    </div>
+    <div class="home-header">
+      <div class="home-greeting">
+        <h2>Culinary Concierge</h2>
+        <p>您好，<span>Alex</span> 今天想吃什么？</p>
+      </div>
+      <div class="avatar-sm">
+        <img src="assets/images/19d71baf2e35e9d-a5cad0b5-cb33-467a-b0cc-c046495faf9e.jpg" alt="头像" class="img-cover">
+      </div>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="9" cy="9" r="6" stroke="#705830" stroke-width="1.8"/>
+          <path d="M13.5 13.5L17 17" stroke="#705830" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>Search for delicacies or cuisines...</span>
+      </div>
+    </div>
+    <div class="section-header" style="padding-bottom:12px;">
+      <span class="section-title">Categories</span>
+      <span class="view-all">View All</span>
+    </div>
+    <div class="categories-scroll">
+      <div class="category-chip active">
+        <div class="category-icon"><img src="assets/images/19d71baf2e769cf-da63910b-cf56-4676-952b-59b8da3f6734.jpg" alt="Pizza" class="img-cover"></div>
+        <span class="category-name">Pizza</span>
+      </div>
+      <div class="category-chip">
+        <div class="category-icon"><img src="assets/images/19d71baf2e7aeaa-5389498e-5c06-472a-aab2-a83426127f63.jpg" alt="Sushi" class="img-cover"></div>
+        <span class="category-name">Sushi</span>
+      </div>
+      <div class="category-chip">
+        <div class="category-icon"><img src="assets/images/19d71baf2e76174-1edb005d-5e5b-4a6d-9c14-7cc9995f514a.jpg" alt="Burgers" class="img-cover"></div>
+        <span class="category-name">Burgers</span>
+      </div>
+      <div class="category-chip">
+        <div class="category-icon"><img src="assets/images/19d71baf2e6da7c-fa09fb80-2e37-4285-b882-cb82dba58117.jpg" alt="Desserts" class="img-cover"></div>
+        <span class="category-name">Desserts</span>
+      </div>
+      <div class="category-chip">
+        <div class="category-icon"><img src="assets/images/19d71baf2e6d610-94f44378-2c55-4625-981b-29210332a932.jpg" alt="Salads" class="img-cover"></div>
+        <span class="category-name">Salads</span>
+      </div>
+    </div>
+    <div class="section-header">
+      <span class="section-title">Recommended for you</span>
+    </div>
+    <div class="recommend-scroll">
+      <div class="recommend-card">
+        <img src="assets/images/19d71baf2e500c1-38798f54-183d-4b9c-95c0-ca0ac1228543.jpg" alt="Bowl" class="recommend-img">
+        <div class="recommend-info">
+          <div class="recommend-name">Premium Harvest Bowl</div>
+          <div class="recommend-desc">Truffle-infused quinoa, wild mushrooms and heirloom vegetables</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="rating-star">★</span>
+            <span class="rating-score">4.9</span>
+            <span class="dot">•</span>
+            <span style="font-size:14px;color:var(--text-3);">25-30 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="recommend-card">
+        <img src="assets/images/19d71baf2e5daed-efcd308d-8acf-48eb-94da-3920c82cb884.jpg" alt="Grill" class="recommend-img">
+        <div class="recommend-info">
+          <div class="recommend-name">Street Grill Selection</div>
+          <div class="recommend-desc">Chef's signature grilled specialties with house-made sauces</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="rating-star">★</span>
+            <span class="rating-score">4.7</span>
+            <span class="dot">•</span>
+            <span style="font-size:14px;color:var(--text-3);">15-20 min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-header">
+      <span class="section-title">Nearby Restaurants</span>
+    </div>
+    <div class="restaurant-list" style="padding-bottom:24px;">
+      <div class="restaurant-card">
+        <img src="assets/images/19d71baf2e4743f-44591efa-8653-48e1-aeb1-94d77b98d9ae.jpg" alt="L'Oasis" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">L'Oasis Brasserie</div>
+          <div class="restaurant-cuisine">French · Gourmet · Coffee</div>
+          <div>
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.8</span>
+            <span class="restaurant-tag-item">📍 2.4 km</span>
+            <span class="restaurant-tag-item">⏱ 35 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card">
+        <img src="assets/images/19d71baf2e4d9c9-81a69967-bbcb-47e3-85d9-386c45170858.jpg" alt="Neo Pizza" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">Neo Pizza Co.</div>
+          <div class="restaurant-cuisine">Italian · Artisan · Sourdough</div>
+          <div>
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.6</span>
+            <span class="restaurant-tag-item">📍 1.8 km</span>
+            <span class="restaurant-tag-item">⏱ 20 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card">
+        <img src="assets/images/19d71baf2e437d4-f9a208d0-c47e-430f-a2b9-29af59934636.jpg" alt="Green Deli" class="restaurant-img">
+        <div class="restaurant-info">
+          <div class="restaurant-name">The Green Deli</div>
+          <div class="restaurant-cuisine">Healthy · Salads · Vegan</div>
+          <div>
+            <span class="restaurant-tag-item"><span class="rating-star">★</span> 4.8</span>
+            <span class="restaurant-tag-item">📍 0.9 km</span>
+            <span class="restaurant-tag-item">⏱ 15 min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 12L12 4L21 12V21H15V15H9V21H3V12Z" fill="#FD9E00"/>
+        </svg>
+      </div>
+      <span class="nav-label" style="color:var(--primary);">Discover</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9 5H7C5.9 5 5 5.9 5 7V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V7C19 5.9 18.1 5 17 5H15M9 5C9 5.6 9.4 6 10 6H14C14.6 6 15 5.6 15 5M9 5C9 4.4 9.4 4 10 4H14C14.6 4 15 4.4 15 5M9 12H15M9 16H13" stroke="#705830" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-label">Orders</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <div class="nav-badge">3</div>
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M6 2L3 6V20C3 21.1 3.9 22 5 22H19C20.1 22 21 21.1 21 20V6L18 2H6Z" stroke="#705830" stroke-width="1.8"/>
+          <path d="M3 6H21M16 10C16 12.2 14.2 14 12 14C9.8 14 8 12.2 8 10" stroke="#705830" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-label">Cart</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="#705830" stroke-width="1.8"/>
+          <path d="M4 20C4 17.8 7.6 16 12 16C16.4 16 20 17.8 20 20" stroke="#705830" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>
